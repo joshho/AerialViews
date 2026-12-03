@@ -431,7 +431,6 @@
   <string name="ncmemories_media_favorites_name">お気に入り</string>
   <string name="ncmemories_media_fetch_albums_error">アルバムの取得中にエラーが発生しました</string>
   <string name="ncmemories_media_include_favorites_title">お気に入りの写真や動画を追加しましょう</string>
-  <string name="ncmemories_media_include_recent_title">最近の写真や動画を掲載する</string>
   <string name="ncmemories_media_no_albums">アルバムが見つかりませんでした</string>
   <string name="ncmemories_media_no_albums_message">Nextcloud Memories アカウントにはアルバムが見つかりませんでした。少なくとも 1 つのアルバムを作成していることを確認してください。</string>
   <string name="ncmemories_media_password_summary">アプリ用パスワード（推奨）またはユーザーパスワード（推奨されません）</string>

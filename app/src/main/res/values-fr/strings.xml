@@ -431,7 +431,6 @@
   <string name="ncmemories_media_favorites_name">Favoris</string>
   <string name="ncmemories_media_fetch_albums_error">Erreur dans l\'extraction des albums</string>
   <string name="ncmemories_media_include_favorites_title">Ajoutez vos photos et vidéos préférées</string>
-  <string name="ncmemories_media_include_recent_title">Ajoutez des photos et des vidéos récentes</string>
   <string name="ncmemories_media_no_albums">Aucun album trouvé</string>
   <string name="ncmemories_media_no_albums_message">Aucun album n\'a été trouvé dans votre compte Nextcloud Memories. Veuillez vous assurer d\'avoir créé au moins un album.</string>
   <string name="ncmemories_media_password_summary">Mot de passe de l\'application (recommandé) ou mot de passe utilisateur (non recommandé)</string>

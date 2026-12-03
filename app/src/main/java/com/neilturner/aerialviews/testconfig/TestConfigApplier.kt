@@ -24,6 +24,7 @@ import com.neilturner.aerialviews.models.prefs.SambaMediaPrefs2
 import com.neilturner.aerialviews.models.prefs.WebDavMediaPrefs
 import com.neilturner.aerialviews.models.prefs.WebDavMediaPrefs2
 import com.neilturner.aerialviews.providers.custom.CustomFeedProvider
+import com.neilturner.aerialviews.providers.ncmemories.NCMemoriesRecentSettings
 import com.neilturner.aerialviews.ui.helpers.PreferenceHelper
 import timber.log.Timber
 
@@ -226,7 +227,21 @@ object TestConfigApplier {
         config.favoritesName?.let { writePref(context, NCMEMORIES_FAVORITES_NAME_KEY, it) }
         config.recentName?.let { writePref(context, NCMEMORIES_RECENT_NAME_KEY, it) }
         config.includeFavorites?.let { NCMemoriesMediaPrefs.includeFavorites = it }
-        config.includeRecent?.let { NCMemoriesMediaPrefs.includeRecent = it }
+        config.recentDays?.let { NCMemoriesMediaPrefs.recentDays = it }
+        config.recentPerDay?.let { NCMemoriesMediaPrefs.recentPerDay = it }
+        config.includeRecent?.let { legacy ->
+            NCMemoriesMediaPrefs.includeRecent = legacy
+            // the legacy count based setting was replaced by the day based selection, map it over
+            // so older configurations keep working
+            if (config.recentDays == null) {
+                NCMemoriesRecentSettings.legacyRecentWindow(legacy)?.let { window ->
+                    NCMemoriesMediaPrefs.recentDays = window.days.toString()
+                    NCMemoriesMediaPrefs.recentPerDay = window.perDay.toString()
+                }
+            }
+        }
+        // the configuration replaces the settings, so the runtime migration has nothing left to do
+        NCMemoriesMediaPrefs.recentSettingsMigrated = true
     }
 
     private fun applyMediaSelections(

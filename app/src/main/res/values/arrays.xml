@@ -1310,6 +1310,59 @@
     </string-array>
     <string name="ncmemories_include_recent_default" translatable="false">DISABLED</string>
 
+    <!-- Nextcloud Memories recent photos: the last X days -->
+    <string name="ncmemories_recent_days_disabled">Disabled</string>
+    <string name="ncmemories_recent_days_7">7 days</string>
+    <string name="ncmemories_recent_days_14">14 days</string>
+    <string name="ncmemories_recent_days_30">30 days</string>
+    <string name="ncmemories_recent_days_60">60 days</string>
+    <string name="ncmemories_recent_days_90">90 days</string>
+    <string name="ncmemories_recent_days_180">180 days</string>
+    <string name="ncmemories_recent_days_365">365 days</string>
+    <string-array name="ncmemories_recent_days_entries" translatable="false">
+        <item>@string/ncmemories_recent_days_disabled</item>
+        <item>@string/ncmemories_recent_days_7</item>
+        <item>@string/ncmemories_recent_days_14</item>
+        <item>@string/ncmemories_recent_days_30</item>
+        <item>@string/ncmemories_recent_days_60</item>
+        <item>@string/ncmemories_recent_days_90</item>
+        <item>@string/ncmemories_recent_days_180</item>
+        <item>@string/ncmemories_recent_days_365</item>
+    </string-array>
+    <string-array name="ncmemories_recent_days_values" translatable="false">
+        <item>DISABLED</item>
+        <item>7</item>
+        <item>14</item>
+        <item>30</item>
+        <item>60</item>
+        <item>90</item>
+        <item>180</item>
+        <item>365</item>
+    </string-array>
+    <string name="ncmemories_recent_days_default" translatable="false">DISABLED</string>
+
+    <!-- Nextcloud Memories recent photos: Y images per day -->
+    <string name="ncmemories_recent_per_day_1">1 image</string>
+    <string name="ncmemories_recent_per_day_2">2 images</string>
+    <string name="ncmemories_recent_per_day_3">3 images</string>
+    <string name="ncmemories_recent_per_day_5">5 images</string>
+    <string name="ncmemories_recent_per_day_10">10 images</string>
+    <string-array name="ncmemories_recent_per_day_entries" translatable="false">
+        <item>@string/ncmemories_recent_per_day_1</item>
+        <item>@string/ncmemories_recent_per_day_2</item>
+        <item>@string/ncmemories_recent_per_day_3</item>
+        <item>@string/ncmemories_recent_per_day_5</item>
+        <item>@string/ncmemories_recent_per_day_10</item>
+    </string-array>
+    <string-array name="ncmemories_recent_per_day_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+    </string-array>
+    <string name="ncmemories_recent_per_day_default" translatable="false">2</string>
+
     <string name="ncmemories_img_preview">Preview</string>
     <string name="ncmemories_img_original">Original</string>
     <string-array name="ncmemories_image_type_entries" translatable="false">

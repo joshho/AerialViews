@@ -404,7 +404,8 @@
     <string name="ncmemories_media_no_albums_message">No albums were found in your Nextcloud Memories account. Please make sure you have at least one album created.</string>
 
     <string name="ncmemories_media_include_favorites_title">Include favorite photos and videos</string>
-    <string name="ncmemories_media_include_recent_title">Include recent photos and videos</string>
+    <string name="ncmemories_media_recent_days_title">Include recent photos and videos from the past</string>
+    <string name="ncmemories_media_recent_per_day_title">Recent photos and videos per day</string>
     <string name="ncmemories_media_favorites_name">Favorites</string>
     <string name="ncmemories_media_recent_name">Recent</string>
 

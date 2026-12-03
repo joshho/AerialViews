@@ -21,6 +21,12 @@ class NCMemoriesMediaProvider(
     override val enabled: Boolean
         get() = prefs.enabled
 
+    init {
+        // move users of the legacy "number of recent photos" setting to the day based setting
+        // before the settings hash of the provider is calculated
+        NCMemoriesRecentMigration.applyIfNeeded(prefs)
+    }
+
     override fun settingsHash(): String = prefs.settingsHash()
 
     private val serverUrl by lazy { UrlParser.parseServerUrl(prefs.url) }
@@ -132,6 +138,9 @@ class NCMemoriesMediaProvider(
 
     private suspend fun fetchAllImages(): ImageFetchResults =
         coroutineScope {
+            // Move users of the legacy "number of recent photos" setting to the day based setting
+            NCMemoriesRecentMigration.applyIfNeeded(prefs)
+
             // Get images from selected albums
             val selectAlbumsImages = repository.getSelectedAlbums()
 
@@ -158,16 +167,28 @@ class NCMemoriesMediaProvider(
 
             val recentImagesQueryDeferred =
                 async {
-                    if (prefs.includeRecent != "DISABLED") {
+                    val recentDays =
+                        prefs.recentDays
+                            .takeIf { it != NCMemoriesRecentSettings.DISABLED }
+                            ?.toIntOrNull()
+                            ?.takeIf { it > 0 }
+                    if (recentDays != null) {
                         val sourceName = prefs.recentName
-                        val rawAssets =
-                            fetchOptionalImages(sourceName) {
-                                repository.getOptionalImages(
-                                    imageSourceName = sourceName,
-                                    count = prefs.includeRecent.toIntOrNull(),
-                                )
-                            }
-                        mapper.filterImagesByMediaType(rawAssets)
+                        val perDay =
+                            prefs.recentPerDay
+                                .toIntOrNull()
+                                ?.coerceIn(1, NCMemoriesRecentSettings.MAX_RECENT_PER_DAY)
+                                ?: NCMemoriesRecentSettings.DEFAULT_RECENT_PER_DAY
+                        // the repository already limits every day to the requested number of
+                        // images and only keeps the media types the user wants
+                        fetchOptionalImages(sourceName) {
+                            repository.getRecentImagesPerDay(
+                                imageSourceName = sourceName,
+                                days = recentDays,
+                                perDay = perDay,
+                                isSupportedMedia = mapper::isSupportedMedia,
+                            )
+                        }
                     } else {
                         emptyList()
                     }
@@ -212,7 +233,7 @@ class NCMemoriesMediaProvider(
         if (prefs.includeFavorites != "DISABLED" && imageResults.favoriteCount > 0) {
             message += "Favorite images: ${imageResults.favoriteCount}\n"
         }
-        if (prefs.includeRecent != "DISABLED" && imageResults.recentCount > 0) {
+        if (prefs.recentDays != NCMemoriesRecentSettings.DISABLED && imageResults.recentCount > 0) {
             message += "Recent images: ${imageResults.recentCount}\n"
         }
 

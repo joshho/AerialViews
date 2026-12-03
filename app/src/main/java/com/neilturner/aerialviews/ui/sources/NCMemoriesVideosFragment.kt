@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
+import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import com.neilturner.aerialviews.R
@@ -15,6 +16,8 @@ import com.neilturner.aerialviews.models.prefs.NCMemoriesMediaPrefs
 import com.neilturner.aerialviews.providers.ProviderFetchResult
 import com.neilturner.aerialviews.providers.ncmemories.Album
 import com.neilturner.aerialviews.providers.ncmemories.NCMemoriesMediaProvider
+import com.neilturner.aerialviews.providers.ncmemories.NCMemoriesRecentMigration
+import com.neilturner.aerialviews.providers.ncmemories.NCMemoriesRecentSettings
 import com.neilturner.aerialviews.ui.controls.MenuStateFragment
 import com.neilturner.aerialviews.ui.helpers.DialogHelper
 import com.neilturner.aerialviews.ui.helpers.PermissionHelper
@@ -34,7 +37,8 @@ class NCMemoriesVideosFragment :
     private lateinit var passwordPreference: EditTextPreference
     private lateinit var selectAlbumsPreference: Preference
     private lateinit var includeFavoritesPreference: Preference
-    private lateinit var includeRecentPreference: Preference
+    private lateinit var recentDaysPreference: ListPreference
+    private lateinit var recentPerDayPreference: ListPreference
 
     override fun onCreatePreferences(
         savedInstanceState: Bundle?,
@@ -42,6 +46,10 @@ class NCMemoriesVideosFragment :
     ) {
         requestLocalNetworkPermission =
             registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+        // move users of the legacy "number of recent photos" setting to the day based setting
+        // before the preferences are read
+        NCMemoriesRecentMigration.applyIfNeeded(NCMemoriesMediaPrefs)
 
         setPreferencesFromResource(R.xml.sources_ncmemories_videos, rootKey)
         preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(this)
@@ -55,7 +63,8 @@ class NCMemoriesVideosFragment :
         passwordPreference = findPreference("ncmemories_media_password")!!
         selectAlbumsPreference = findPreference("ncmemories_media_selected_album_ids")!!
         includeFavoritesPreference = findPreference("ncmemories_media_include_favorites")!!
-        includeRecentPreference = findPreference("ncmemories_media_include_recent")!!
+        recentDaysPreference = findPreference("ncmemories_media_recent_days")!!
+        recentPerDayPreference = findPreference("ncmemories_media_recent_per_day")!!
 
         lifecycleScope.launch {
             updateSummary()
@@ -130,6 +139,11 @@ class NCMemoriesVideosFragment :
 
     private fun updateSummary() {
         mediaSelectionPreference.setSummaryFromValues(NCMemoriesMediaPrefs.mediaSelection)
+
+        // the number of images per day only matters when a day range is selected
+        val recentDays = recentDaysPreference.value
+        recentPerDayPreference.isEnabled =
+            recentDays != null && recentDays != NCMemoriesRecentSettings.DISABLED
 
         // Server URL
         val url = urlPreference.text

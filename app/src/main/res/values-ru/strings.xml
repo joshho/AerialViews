@@ -431,7 +431,6 @@
   <string name="ncmemories_media_favorites_name">Избранное</string>
   <string name="ncmemories_media_fetch_albums_error">Ошибка при загрузке альбомов</string>
   <string name="ncmemories_media_include_favorites_title">Добавьте любимые фотографии и видео</string>
-  <string name="ncmemories_media_include_recent_title">Добавьте свежие фотографии и видео</string>
   <string name="ncmemories_media_no_albums">Альбомы не найдены</string>
   <string name="ncmemories_media_no_albums_message">В вашем аккаунте Nextcloud Memories не найдено ни одного альбома. Убедитесь, что у вас создан хотя бы один альбом.</string>
   <string name="ncmemories_media_password_summary">Пароль приложения (предпочтительно) или пароль пользователя (не рекомендуется)</string>

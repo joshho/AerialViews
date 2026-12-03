@@ -431,7 +431,6 @@
   <string name="ncmemories_media_favorites_name">收藏夹</string>
   <string name="ncmemories_media_fetch_albums_error">获取相册时出错</string>
   <string name="ncmemories_media_include_favorites_title">添加喜爱的照片和视频</string>
-  <string name="ncmemories_media_include_recent_title">请附上最近的照片和视频</string>
   <string name="ncmemories_media_no_albums">未找到相册</string>
   <string name="ncmemories_media_no_albums_message">在您的 Nextcloud Memories 账户中未找到任何相册。请确保您至少创建了一个相册。</string>
   <string name="ncmemories_media_password_summary">应用密码（推荐）或用户密码（不推荐）</string>

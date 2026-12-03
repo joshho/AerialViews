@@ -165,12 +165,19 @@ selection. A run therefore needs at least one of `albumIds`, `includeFavorites`,
 | `recentName` | `NCMemoriesMediaPrefs.recentName` |
 | `mediaSelection` | `NCMemoriesMediaPrefs.mediaSelection` |
 | `includeFavorites` | `NCMemoriesMediaPrefs.includeFavorites` (`DISABLED`, `100`, `200`, `300`, `400`) |
-| `includeRecent` | `NCMemoriesMediaPrefs.includeRecent` (`DISABLED`, `100`, `200`, `300`, `400`) |
+| `recentDays` | `NCMemoriesMediaPrefs.recentDays` (`DISABLED`, `7`, `14`, `30`, `60`, `90`, `180`, `365`) |
+| `recentPerDay` | `NCMemoriesMediaPrefs.recentPerDay` (`1`, `2`, `3`, `5`, `10`) |
+| `includeRecent` | `NCMemoriesMediaPrefs.includeRecent` (`DISABLED`, `100`, `200`, `300`, `400`), legacy |
 
 `favoritesName` and `recentName` only name the Memories albums to treat as favourites and recent.
-The `includeFavorites`/`includeRecent` counts are what actually fetch them, and albums are picked in
-the UI from the server's own list, so a config needs at least one non-`DISABLED` count; otherwise
-the provider has nothing to fetch and returns "No files found" without logging anything.
+The `includeFavorites` count and the `recentDays`/`recentPerDay` window are what actually fetch
+them, and albums are picked in the UI from the server's own list, so a config needs at least one
+non-`DISABLED` source; otherwise the provider has nothing to fetch and returns "No files found"
+without logging anything.
+
+The recent selection covers the last `recentDays` calendar days, including today, and keeps up to
+`recentPerDay` images of every one of those days. The legacy `includeRecent` count is only used
+when `recentDays` is not set, in which case it is mapped onto the closest day based window.
 
 ## Real credentials
 

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import retrofit2.Response
 import java.net.SocketTimeoutException
+import java.time.LocalDate
 
 internal class NCMemoriesRepositoryTest {
     private lateinit var api: NCMemoriesApi
@@ -143,7 +144,7 @@ internal class NCMemoriesRepositoryTest {
                 val result = repository.fetchImagesByDayIds(emptyList())
 
                 assertTrue(result.isEmpty())
-                coVerify(exactly = 0) { api.getImages(any(), any(), any(), any(), any()) }
+                coVerify(exactly = 0) { api.getImages(any(), any(), any(), any(), any(), any()) }
             }
 
         @Test
@@ -154,7 +155,7 @@ internal class NCMemoriesRepositoryTest {
                         Image(fileId = 1, etag = "e1", baseName = "photo1.jpg"),
                         Image(fileId = 2, etag = "e2", baseName = "photo2.jpg"),
                     )
-                coEvery { api.getImages(any(), any(), any(), any(), any()) } returns Response.success(images)
+                coEvery { api.getImages(any(), any(), any(), any(), any(), any()) } returns Response.success(images)
 
                 val result = repository.fetchImagesByDayIds(listOf(20230826, 20230827))
 
@@ -205,7 +206,7 @@ internal class NCMemoriesRepositoryTest {
             runTest {
                 val dayIds = listOf(20230826, 20230827)
 
-                coEvery { api.getImages(any(), any(), any(), any(), any()) } returns errorResponse(500)
+                coEvery { api.getImages(any(), any(), any(), any(), any(), any()) } returns errorResponse(500)
 
                 val result = repository.fetchImagesByDayIds(dayIds)
 
@@ -520,6 +521,197 @@ internal class NCMemoriesRepositoryTest {
                 assertEquals(1, result.size)
                 assertEquals(1693500000L, result[0].exif?.dateTimeEpoch)
                 coVerify(exactly = 1) { api.getFullImageInfo(any(), 1) }
+            }
+    }
+
+    // -----------------------------------------------------------------------
+    // getRecentImagesPerDay
+    // -----------------------------------------------------------------------
+
+    @Nested
+    inner class GetRecentImagesPerDay {
+        private val today = LocalDate.of(2023, 8, 27)
+        private val todayId = today.toEpochDay().toString()
+        private val yesterdayId = (today.toEpochDay() - 1).toString()
+
+        private fun image(
+            fileId: Int,
+            baseName: String = "photo$fileId.jpg",
+        ) = Image(fileId = fileId, etag = "e$fileId", baseName = baseName)
+
+        @Test
+        fun `returns nothing when no days are requested`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+
+                val result = repository.getRecentImagesPerDay("Recent", 0, 2, { true }, today)
+
+                assertTrue(result.isEmpty())
+                coVerify(exactly = 0) { api.getImages(any(), any(), any(), any(), any(), any()) }
+            }
+
+        @Test
+        fun `requests every day of the window on its own, newest first`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1)))
+                coEvery { api.getImages(any(), yesterdayId, any(), any(), any(), any()) } returns Response.success(emptyList())
+
+                repository.getRecentImagesPerDay("Recent", 2, 2, { true }, today)
+
+                coVerify(exactly = 1) { api.getImages(any(), todayId, any(), any(), any(), 2) }
+                coVerify(exactly = 1) { api.getImages(any(), yesterdayId, any(), any(), any(), 2) }
+                coVerify(exactly = 2) { api.getImages(any(), any(), any(), any(), any(), any()) }
+            }
+
+        @Test
+        fun `keeps at most the requested number of images per day`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1), image(2), image(3)))
+                coEvery { api.getImages(any(), yesterdayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(4), image(5), image(6)))
+
+                val result = repository.getRecentImagesPerDay("Recent", 2, 2, { true }, today)
+
+                assertEquals(4, result.size)
+                // the newest day comes first
+                assertEquals(listOf(1, 2, 4, 5), result.map { it.fileId })
+            }
+
+        @Test
+        fun `filters unsupported media before the per day limit is applied`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(
+                        listOf(
+                            image(1, "clip1.mp4"),
+                            image(2),
+                            image(3),
+                            image(4),
+                        ),
+                    )
+                coEvery { api.getImages(any(), yesterdayId, any(), any(), any(), any()) } returns Response.success(emptyList())
+
+                val result =
+                    repository.getRecentImagesPerDay(
+                        "Recent",
+                        2,
+                        2,
+                        { it.baseName.endsWith(".jpg") },
+                        today,
+                    )
+
+                assertEquals(2, result.size)
+                assertEquals(listOf(2, 3), result.map { it.fileId })
+            }
+
+        @Test
+        fun `asks for headroom when only photos are wanted`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1)))
+
+                repository.getRecentImagesPerDay("Recent", 1, 2, { true }, today)
+
+                coVerify(exactly = 1) { api.getImages(any(), todayId, any(), any(), null, 8) }
+            }
+
+        @Test
+        fun `asks the server for videos only when videos are wanted`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1)))
+
+                repository.getRecentImagesPerDay("Recent", 1, 3, { true }, today)
+
+                coVerify(exactly = 1) { api.getImages(any(), todayId, any(), any(), 1, 3) }
+            }
+
+        @Test
+        fun `names the images after the recent source`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1)))
+                coEvery { api.getImages(any(), yesterdayId, any(), any(), any(), any()) } returns Response.success(emptyList())
+
+                val result = repository.getRecentImagesPerDay("Recent", 2, 2, { true }, today)
+
+                assertEquals(1, result.size)
+                assertEquals("Recent", result[0].albumName)
+            }
+
+        @Test
+        fun `skips EXIF when test connection is true`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1)))
+                coEvery { api.getImages(any(), yesterdayId, any(), any(), any(), any()) } returns Response.success(emptyList())
+
+                val result = repository.getRecentImagesPerDay("Recent", 2, 2, { true }, today)
+
+                assertEquals(1, result.size)
+                assertTrue(result[0].exif == null)
+                coVerify(exactly = 0) { api.getFullImageInfo(any(), any()) }
+            }
+
+        @Test
+        fun `fetches EXIF when test connection is false`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns false
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1)))
+                coEvery { api.getImages(any(), yesterdayId, any(), any(), any(), any()) } returns Response.success(emptyList())
+                coEvery { api.getFullImageInfo(any(), 1) } returns
+                    Response.success(image(1).copy(exif = ExifInfo(dateTimeEpoch = 1693500000)))
+
+                val result = repository.getRecentImagesPerDay("Recent", 2, 2, { true }, today)
+
+                assertEquals(1, result.size)
+                assertEquals(1693500000L, result[0].exif?.dateTimeEpoch)
+                coVerify(exactly = 1) { api.getFullImageInfo(any(), 1) }
+            }
+
+        @Test
+        fun `throws when no images are found in the window`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), any(), any(), any(), any(), any()) } returns Response.success(emptyList())
+
+                val result = runCatching { repository.getRecentImagesPerDay("Recent", 2, 2, { true }, today) }
+
+                assertTrue(result.isFailure)
+            }
+
+        @Test
+        fun `continues when a single day fails`() =
+            runTest {
+                every { prefs.mediaType } returns ProviderMediaType.VIDEOS_PHOTOS
+                every { prefs.isTestConnection } returns true
+                coEvery { api.getImages(any(), todayId, any(), any(), any(), any()) } returns
+                    Response.success(listOf(image(1)))
+                coEvery { api.getImages(any(), yesterdayId, any(), any(), any(), any()) } returns errorResponse(500)
+
+                val result = repository.getRecentImagesPerDay("Recent", 2, 2, { true }, today)
+
+                assertEquals(1, result.size)
+                assertEquals(1, result[0].fileId)
             }
     }
 }

@@ -21,15 +21,22 @@ class NCMemoriesImageMapper(
         val photos: Int,
     )
 
-    fun filterImagesByMediaType(images: List<Image>): List<Image> =
-        images.filter { image ->
-            val filename = image.baseName
-            when {
-                FileHelper.isSupportedVideoType(filename) -> prefs.includeVideos
-                FileHelper.isSupportedImageType(filename) -> prefs.includePhotos
-                else -> false // Exclude unsupported files
-            }
+    /**
+     * Checks if a single image is of a media type the user wants to see.
+     *
+     * Used to filter the images of a day before the per day limit is applied, otherwise a day
+     * could be filled with images that are dropped later on.
+     */
+    fun isSupportedMedia(image: Image): Boolean {
+        val filename = image.baseName
+        return when {
+            FileHelper.isSupportedVideoType(filename) -> prefs.includeVideos
+            FileHelper.isSupportedImageType(filename) -> prefs.includePhotos
+            else -> false // Exclude unsupported files
         }
+    }
+
+    fun filterImagesByMediaType(images: List<Image>): List<Image> = images.filter { isSupportedMedia(it) }
 
     fun processImages(images: List<Image>): ProcessResults {
         val media = mutableListOf<AerialMedia>()

@@ -431,7 +431,6 @@
   <string name="ncmemories_media_favorites_name">Вибране</string>
   <string name="ncmemories_media_fetch_albums_error">Помилка отримання альбомів</string>
   <string name="ncmemories_media_include_favorites_title">Додайте улюблені фотографії та відео</string>
-  <string name="ncmemories_media_include_recent_title">Додайте свіжі фотографії та відео</string>
   <string name="ncmemories_media_no_albums">Альбоми не знайдено</string>
   <string name="ncmemories_media_no_albums_message">У вашому обліковому записі Nextcloud Memories не знайдено жодного альбому. Переконайтеся, що ви створили хоча б один альбом.</string>
   <string name="ncmemories_media_password_summary">Пароль додатка (бажано) або пароль користувача (не рекомендується)</string>

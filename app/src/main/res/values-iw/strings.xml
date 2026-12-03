@@ -431,7 +431,6 @@
   <string name="ncmemories_media_favorites_name">מועדפים</string>
   <string name="ncmemories_media_fetch_albums_error">שגיאה בשליפת אלבומים</string>
   <string name="ncmemories_media_include_favorites_title">כלול תמונות וסרטונים מועדפים</string>
-  <string name="ncmemories_media_include_recent_title">כלול תמונות וסרטונים אחרונים</string>
   <string name="ncmemories_media_no_albums">לא נמצאו אלבומים</string>
   <string name="ncmemories_media_no_albums_message">לא נמצאו אלבומים בחשבון Nextcloud Memories שלך. ודא שיצרת לפחות אלבום אחד.</string>
   <string name="ncmemories_media_password_summary">סיסמת אפליקציה (מועדפת) או סיסמת משתמש (לא מומלצת)</string>
