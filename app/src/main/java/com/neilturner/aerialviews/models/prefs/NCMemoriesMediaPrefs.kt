@@ -49,7 +49,20 @@ object NCMemoriesMediaPrefs : KotprefModel(), NCMemoriesUrlPrefs, NCMemoriesImag
     override var validateSsl by booleanPref(true, "ncmemories_media_validate_ssl")
     override val selectedAlbumIds by stringSetPref(emptySet(), "ncmemories_media_selected_album_ids")
     var includeFavorites by stringPref("DISABLED", "ncmemories_media_include_favorites")
+
+    /**
+     * Number of recent photos to include, a fixed count.
+     *
+     * One of two ways to select recent media, the other one is [recentDays] with [recentPerDay].
+     * Only one of them is used at a time.
+     */
     var includeRecent by stringPref("DISABLED", "ncmemories_media_include_recent")
+
+    /** Number of past calendar days to include in the recent selection, or `DISABLED`. */
+    var recentDays by stringPref("DISABLED", "ncmemories_media_recent_days")
+
+    /** Maximum number of images to include per day in the recent selection. */
+    var recentPerDay by stringPref("2", "ncmemories_media_recent_per_day")
     override val favoritesName by stringPref("Favorites", "ncmemories_media_favorites_name")
     override val recentName by stringPref("Recent", "ncmemories_media_recent_name")
     override var imageType by nullableEnumValuePref(

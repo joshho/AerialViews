@@ -18,7 +18,8 @@
       "favoritesName": "Favorites",
       "recentName": "Recent",
       "includeFavorites": "100",
-      "includeRecent": "100",
+      "recentDays": "30",
+      "recentPerDay": "2",
       "mediaSelection": ["VIDEOS", "PHOTOS"]
     }
   }

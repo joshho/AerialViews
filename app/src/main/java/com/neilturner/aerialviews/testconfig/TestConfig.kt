@@ -120,6 +120,15 @@ data class NcMemoriesConfig(
     val mediaSelection: List<String>? = null,
     /** `DISABLED` or a count of 100/200/300/400 assets. */
     val includeFavorites: String? = null,
-    /** `DISABLED` or a count of 100/200/300/400 assets. */
+    /**
+     * A count of 100/200/300/400 assets.
+     *
+     * The count based alternative to [recentDays] and [recentPerDay], only used when
+     * [recentDays] is not set.
+     */
     val includeRecent: String? = null,
+    /** `DISABLED` or the number of past calendar days (7/14/30/60/90/180/365). */
+    val recentDays: String? = null,
+    /** The maximum number of images per day (1/2/3/5/10). */
+    val recentPerDay: String? = null,
 )

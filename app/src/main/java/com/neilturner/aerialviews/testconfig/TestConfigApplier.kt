@@ -226,7 +226,13 @@ object TestConfigApplier {
         config.favoritesName?.let { writePref(context, NCMEMORIES_FAVORITES_NAME_KEY, it) }
         config.recentName?.let { writePref(context, NCMEMORIES_RECENT_NAME_KEY, it) }
         config.includeFavorites?.let { NCMemoriesMediaPrefs.includeFavorites = it }
-        config.includeRecent?.let { NCMemoriesMediaPrefs.includeRecent = it }
+        // the count based and the day based selection are alternatives, only one of them is used
+        if (config.recentDays != null) {
+            NCMemoriesMediaPrefs.recentDays = config.recentDays
+            config.recentPerDay?.let { NCMemoriesMediaPrefs.recentPerDay = it }
+        } else {
+            config.includeRecent?.let { NCMemoriesMediaPrefs.includeRecent = it }
+        }
     }
 
     private fun applyMediaSelections(

@@ -14,6 +14,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.Credentials
 import retrofit2.Retrofit
 import timber.log.Timber
+import java.time.LocalDate
 import kotlin.collections.joinToString
 import kotlin.collections.map
 
@@ -31,6 +32,21 @@ class NCMemoriesRepository(
 
     private companion object {
         const val DAY_IDS_BATCH_SIZE = 100
+
+        /** Maximum number of images the server returns for a single query. */
+        const val SERVER_MAX_LIMIT = 100
+
+        /** Upper bound for the recent selection, keeps the number of requests reasonable. */
+        const val MAX_RECENT_IMAGES = 400
+
+        /** Number of days that are queried in parallel. */
+        const val RECENT_DAY_CONCURRENCY = 4
+
+        /**
+         * Extra images requested per day when only photos are wanted. The server can filter
+         * videos (`vid`) but not photos, so the filter has to happen on the client.
+         */
+        const val PHOTOS_ONLY_HEADROOM = 4
     }
 
     private val client by lazy {
@@ -263,6 +279,121 @@ class NCMemoriesRepository(
                 throw Exception("Failed to fetch $imageSourceName images", e)
             }
         }
+
+    /**
+     * Fetches up to [perDay] images for each of the last [days] calendar days, walking backwards
+     * from today.
+     *
+     * Every day is requested on its own because the server applies `limit` to the whole query
+     * instead of to each day of it, so a single request cannot produce a per day limit.
+     *
+     * @param isSupportedMedia predicate used to filter the images of a day before the per day
+     * limit is applied, so a day is never filled with images the user does not want.
+     */
+    suspend fun getRecentImagesPerDay(
+        imageSourceName: String,
+        days: Int,
+        perDay: Int,
+        isSupportedMedia: (Image) -> Boolean,
+        today: LocalDate = LocalDate.now(),
+    ): List<Image> =
+        coroutineScope {
+            try {
+                val dayCount = days.coerceIn(0, NCMemoriesRecentSettings.MAX_RECENT_DAYS)
+                val perDayCount = perDay.coerceIn(1, NCMemoriesRecentSettings.MAX_RECENT_PER_DAY)
+                if (dayCount == 0) return@coroutineScope emptyList()
+
+                val dayIds = NCMemoriesRecentSettings.recentDayIds(dayCount, today)
+                val cutoffDayId = NCMemoriesRecentSettings.cutoffDayId(dayCount, today)
+                Timber.d(
+                    "Fetching up to $perDayCount $imageSourceName images for each of ${dayIds.size} days " +
+                        "(day $cutoffDayId and newer)",
+                )
+
+                val semaphore = Semaphore(RECENT_DAY_CONCURRENCY)
+                val imagesPerDay =
+                    dayIds
+                        .map { dayId ->
+                            async {
+                                semaphore.acquire()
+                                try {
+                                    fetchImagesForDay(dayId, perDayCount)
+                                } finally {
+                                    semaphore.release()
+                                }
+                            }
+                        }.awaitAll()
+
+                // Keep the newest images of every day, the days are ordered newest first
+                val selectedImages =
+                    imagesPerDay
+                        .flatMap { images -> images.filter(isSupportedMedia).take(perDayCount) }
+                        .take(MAX_RECENT_IMAGES)
+                        .map { it.copy(albumName = imageSourceName) }
+
+                if (selectedImages.isEmpty()) {
+                    throw Exception("No images found in $imageSourceName")
+                }
+
+                // fetch EXIF image info
+                // skip if just testing connection
+                val selectedImagesFull =
+                    when (prefs.isTestConnection) {
+                        false -> {
+                            fetchExifInfo(selectedImages)
+                        }
+
+                        true -> {
+                            selectedImages
+                        }
+                    }
+
+                Timber.d("Successfully fetched ${selectedImagesFull.size} $imageSourceName images")
+                return@coroutineScope selectedImagesFull
+            } catch (e: Exception) {
+                Timber.e(e, "Exception while fetching $imageSourceName images")
+                throw Exception("Failed to fetch $imageSourceName images", e)
+            }
+        }
+
+    /** Fetches the images of a single day, limited to the number of images needed for that day. */
+    private suspend fun fetchImagesForDay(
+        dayId: Long,
+        perDay: Int,
+    ): List<Image> {
+        val response =
+            client.getImages(
+                credential = credential,
+                dayIds = dayId.toString(),
+                clusterId = null,
+                fav = null,
+                vid = getTypeFilter(),
+                limit = perDayRequestLimit(perDay),
+            )
+
+        if (!response.isSuccessful) {
+            val errorBody = response.errorBody()?.string()
+            Timber.e("Failed to fetch images for day $dayId. Code: ${response.code()}, Error: $errorBody")
+            return emptyList()
+        }
+
+        return response.body() ?: emptyList()
+    }
+
+    /**
+     * The number of images to request for a single day.
+     *
+     * The server applies the limit to the whole query. When only photos are wanted the server has
+     * no photo only filter, so some headroom is requested and the filtering happens on the client.
+     */
+    private fun perDayRequestLimit(perDay: Int): Int {
+        val requested =
+            when (prefs.mediaType) {
+                ProviderMediaType.PHOTOS -> perDay * PHOTOS_ONLY_HEADROOM
+                else -> perDay
+            }
+        return requested.coerceIn(1, SERVER_MAX_LIMIT)
+    }
 
     internal suspend fun fetchExifInfo(images: List<Image>): List<Image> =
         coroutineScope {

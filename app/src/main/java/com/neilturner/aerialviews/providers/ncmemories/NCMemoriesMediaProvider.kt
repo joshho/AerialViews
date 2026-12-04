@@ -158,18 +158,45 @@ class NCMemoriesMediaProvider(
 
             val recentImagesQueryDeferred =
                 async {
-                    if (prefs.includeRecent != "DISABLED") {
-                        val sourceName = prefs.recentName
-                        val rawAssets =
+                    val sourceName = prefs.recentName
+
+                    // the day based selection and the count based selection are two ways to
+                    // include recent media, only one of them is used at a time
+                    when (
+                        val selection =
+                            NCMemoriesRecentSettings.recentSelection(
+                                includeRecent = prefs.includeRecent,
+                                recentDays = prefs.recentDays,
+                                recentPerDay = prefs.recentPerDay,
+                            )
+                    ) {
+                        is RecentSelection.ByDays -> {
+                            // the repository already limits every day to the requested number of
+                            // images and only keeps the media types the user wants
                             fetchOptionalImages(sourceName) {
-                                repository.getOptionalImages(
+                                repository.getRecentImagesPerDay(
                                     imageSourceName = sourceName,
-                                    count = prefs.includeRecent.toIntOrNull(),
+                                    days = selection.days,
+                                    perDay = selection.perDay,
+                                    isSupportedMedia = mapper::isSupportedMedia,
                                 )
                             }
-                        mapper.filterImagesByMediaType(rawAssets)
-                    } else {
-                        emptyList()
+                        }
+
+                        is RecentSelection.ByCount -> {
+                            val rawAssets =
+                                fetchOptionalImages(sourceName) {
+                                    repository.getOptionalImages(
+                                        imageSourceName = sourceName,
+                                        count = selection.count,
+                                    )
+                                }
+                            mapper.filterImagesByMediaType(rawAssets)
+                        }
+
+                        RecentSelection.Disabled -> {
+                            emptyList()
+                        }
                     }
                 }
 
@@ -212,7 +239,7 @@ class NCMemoriesMediaProvider(
         if (prefs.includeFavorites != "DISABLED" && imageResults.favoriteCount > 0) {
             message += "Favorite images: ${imageResults.favoriteCount}\n"
         }
-        if (prefs.includeRecent != "DISABLED" && imageResults.recentCount > 0) {
+        if (imageResults.recentCount > 0) {
             message += "Recent images: ${imageResults.recentCount}\n"
         }
 
