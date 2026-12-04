@@ -167,7 +167,7 @@ selection. A run therefore needs at least one of `albumIds`, `includeFavorites`,
 | `includeFavorites` | `NCMemoriesMediaPrefs.includeFavorites` (`DISABLED`, `100`, `200`, `300`, `400`) |
 | `recentDays` | `NCMemoriesMediaPrefs.recentDays` (`DISABLED`, `7`, `14`, `30`, `60`, `90`, `180`, `365`) |
 | `recentPerDay` | `NCMemoriesMediaPrefs.recentPerDay` (`1`, `2`, `3`, `5`, `10`) |
-| `includeRecent` | `NCMemoriesMediaPrefs.includeRecent` (`DISABLED`, `100`, `200`, `300`, `400`), legacy |
+| `includeRecent` | `NCMemoriesMediaPrefs.includeRecent` (`DISABLED`, `100`, `200`, `300`, `400`) |
 
 `favoritesName` and `recentName` only name the Memories albums to treat as favourites and recent.
 The `includeFavorites` count and the `recentDays`/`recentPerDay` window are what actually fetch
@@ -176,8 +176,10 @@ non-`DISABLED` source; otherwise the provider has nothing to fetch and returns "
 without logging anything.
 
 The recent selection covers the last `recentDays` calendar days, including today, and keeps up to
-`recentPerDay` images of every one of those days. The legacy `includeRecent` count is only used
-when `recentDays` is not set, in which case it is mapped onto the closest day based window.
+`recentPerDay` images of every one of those days. The `includeRecent` count is the older way to
+include recent media, it fetches a fixed number of photos no matter which day they were taken on.
+Both are alternatives, only one of them is used: `recentDays` wins when it is set, otherwise the
+`includeRecent` count is used.
 
 ## Real credentials
 

@@ -121,9 +121,10 @@ data class NcMemoriesConfig(
     /** `DISABLED` or a count of 100/200/300/400 assets. */
     val includeFavorites: String? = null,
     /**
-     * Legacy setting, a count of 100/200/300/400 assets.
+     * A count of 100/200/300/400 assets.
      *
-     * Superseded by [recentDays] and [recentPerDay], mapped over when they are not set.
+     * The count based alternative to [recentDays] and [recentPerDay], only used when
+     * [recentDays] is not set.
      */
     val includeRecent: String? = null,
     /** `DISABLED` or the number of past calendar days (7/14/30/60/90/180/365). */

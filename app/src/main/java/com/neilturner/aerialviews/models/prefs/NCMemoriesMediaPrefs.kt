@@ -51,10 +51,10 @@ object NCMemoriesMediaPrefs : KotprefModel(), NCMemoriesUrlPrefs, NCMemoriesImag
     var includeFavorites by stringPref("DISABLED", "ncmemories_media_include_favorites")
 
     /**
-     * Legacy setting, a fixed number of recent photos.
+     * Number of recent photos to include, a fixed count.
      *
-     * Superseded by [recentDays] and [recentPerDay], only kept as the source of the one time
-     * migration to the day based selection.
+     * One of two ways to select recent media, the other one is [recentDays] with [recentPerDay].
+     * Only one of them is used at a time.
      */
     var includeRecent by stringPref("DISABLED", "ncmemories_media_include_recent")
 
@@ -63,9 +63,6 @@ object NCMemoriesMediaPrefs : KotprefModel(), NCMemoriesUrlPrefs, NCMemoriesImag
 
     /** Maximum number of images to include per day in the recent selection. */
     var recentPerDay by stringPref("2", "ncmemories_media_recent_per_day")
-
-    /** Set once the legacy [includeRecent] setting has been migrated. */
-    var recentSettingsMigrated by booleanPref(false, "ncmemories_media_recent_migrated")
     override val favoritesName by stringPref("Favorites", "ncmemories_media_favorites_name")
     override val recentName by stringPref("Recent", "ncmemories_media_recent_name")
     override var imageType by nullableEnumValuePref(

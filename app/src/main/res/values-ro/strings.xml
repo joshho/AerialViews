@@ -431,6 +431,7 @@
   <string name="ncmemories_media_favorites_name">Favorite</string>
   <string name="ncmemories_media_fetch_albums_error">Eroare la preluarea albumelor</string>
   <string name="ncmemories_media_include_favorites_title">Include fotografiile și videoclipurile preferate</string>
+  <string name="ncmemories_media_include_recent_title">Include fotografii și videoclipuri recente</string>
   <string name="ncmemories_media_no_albums">Nu s-au găsit albume</string>
   <string name="ncmemories_media_no_albums_message">Nu s-au găsit albume în contul tău Nextcloud Memories. Te rugăm să te asiguri că ai creat cel puțin un album.</string>
   <string name="ncmemories_media_password_summary">Parola aplicației (recomandată) sau parola utilizatorului (nerecomandată)</string>

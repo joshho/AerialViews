@@ -431,6 +431,7 @@
   <string name="ncmemories_media_favorites_name">Favoritos</string>
   <string name="ncmemories_media_fetch_albums_error">Error al obtener álbumes</string>
   <string name="ncmemories_media_include_favorites_title">Incluye tus fotos y vídeos favoritos.</string>
+  <string name="ncmemories_media_include_recent_title">Incluir fotos y videos recientes</string>
   <string name="ncmemories_media_no_albums">No se han encontrado álbumes</string>
   <string name="ncmemories_media_no_albums_message">No se encontraron álbumes en tu cuenta de Nextcloud Memories. Asegúrate de haber creado al menos un álbum.</string>
   <string name="ncmemories_media_password_summary">Contraseña de la aplicación (preferible) o contraseña de usuario (no recomendada)</string>

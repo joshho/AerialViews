@@ -76,6 +76,17 @@
             app:title="@string/ncmemories_media_include_favorites_title"
             app:useSimpleSummaryProvider="true" />
 
+        <!-- Recent Photos: a fixed number of photos -->
+        <ListPreference
+            app:dependency="ncmemories_media_enabled"
+            app:disableDependentsState="false"
+            app:defaultValue="@string/ncmemories_include_recent_default"
+            app:entries="@array/ncmemories_include_entries"
+            app:entryValues="@array/ncmemories_include_values"
+            app:key="ncmemories_media_include_recent"
+            app:title="@string/ncmemories_media_include_recent_title"
+            app:useSimpleSummaryProvider="true" />
+
         <!-- Recent Photos: the last X days -->
         <ListPreference
             app:dependency="ncmemories_media_enabled"

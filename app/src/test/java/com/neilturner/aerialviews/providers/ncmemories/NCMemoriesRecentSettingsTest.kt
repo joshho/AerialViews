@@ -1,7 +1,6 @@
 package com.neilturner.aerialviews.providers.ncmemories
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -46,17 +45,65 @@ internal class NCMemoriesRecentSettingsTest {
     }
 
     @Test
-    fun `maps the legacy counts onto a day based window`() {
-        assertEquals(RecentWindow(days = 30, perDay = 3), NCMemoriesRecentSettings.legacyRecentWindow("100"))
-        assertEquals(RecentWindow(days = 60, perDay = 3), NCMemoriesRecentSettings.legacyRecentWindow("200"))
-        assertEquals(RecentWindow(days = 90, perDay = 3), NCMemoriesRecentSettings.legacyRecentWindow("300"))
-        assertEquals(RecentWindow(days = 120, perDay = 3), NCMemoriesRecentSettings.legacyRecentWindow("400"))
+    fun `uses the day based selection when a day range is set`() {
+        val selection =
+            NCMemoriesRecentSettings.recentSelection(
+                includeRecent = "DISABLED",
+                recentDays = "30",
+                recentPerDay = "2",
+            )
+
+        assertEquals(RecentSelection.ByDays(days = 30, perDay = 2), selection)
     }
 
     @Test
-    fun `does not map a disabled or unknown legacy setting`() {
-        assertNull(NCMemoriesRecentSettings.legacyRecentWindow("DISABLED"))
-        assertNull(NCMemoriesRecentSettings.legacyRecentWindow("42"))
-        assertNull(NCMemoriesRecentSettings.legacyRecentWindow(""))
+    fun `uses the count based selection when no day range is set`() {
+        val selection =
+            NCMemoriesRecentSettings.recentSelection(
+                includeRecent = "200",
+                recentDays = "DISABLED",
+                recentPerDay = "2",
+            )
+
+        assertEquals(RecentSelection.ByCount(count = 200), selection)
+    }
+
+    @Test
+    fun `prefers the day based selection when both are set`() {
+        val selection =
+            NCMemoriesRecentSettings.recentSelection(
+                includeRecent = "200",
+                recentDays = "30",
+                recentPerDay = "3",
+            )
+
+        assertEquals(RecentSelection.ByDays(days = 30, perDay = 3), selection)
+    }
+
+    @Test
+    fun `falls back to the default number of images per day`() {
+        val selection =
+            NCMemoriesRecentSettings.recentSelection(
+                includeRecent = "DISABLED",
+                recentDays = "30",
+                recentPerDay = "nonsense",
+            )
+
+        assertEquals(
+            RecentSelection.ByDays(days = 30, perDay = NCMemoriesRecentSettings.DEFAULT_RECENT_PER_DAY),
+            selection,
+        )
+    }
+
+    @Test
+    fun `does not select recent media when nothing is set`() {
+        val selection =
+            NCMemoriesRecentSettings.recentSelection(
+                includeRecent = "DISABLED",
+                recentDays = "DISABLED",
+                recentPerDay = "2",
+            )
+
+        assertEquals(RecentSelection.Disabled, selection)
     }
 }

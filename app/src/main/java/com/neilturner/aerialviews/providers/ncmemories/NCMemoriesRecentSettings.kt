@@ -50,29 +50,58 @@ object NCMemoriesRecentSettings {
     }
 
     /**
-     * Maps the legacy "number of recent photos" setting onto the day based settings.
+     * The recent media selection of the provider.
      *
-     * The legacy setting asked for a fixed number of photos, the new setting asks for a number of
-     * images per day. The legacy counts are mapped onto the window that keeps roughly the same
-     * amount of photos spread over the calendar, so upgrading users keep a similar playlist.
-     *
-     * Returns null when the legacy setting was disabled or unknown.
+     * There are two ways to include recent media, a fixed number of photos or a number of days
+     * with a number of images per day. The day based selection wins when both of them are set.
      */
-    fun legacyRecentWindow(legacyValue: String): RecentWindow? {
-        val count = legacyValue.toIntOrNull() ?: return null
+    fun recentSelection(
+        includeRecent: String,
+        recentDays: String,
+        recentPerDay: String,
+    ): RecentSelection {
+        val days =
+            recentDays
+                .takeIf { it != DISABLED }
+                ?.toIntOrNull()
+                ?.takeIf { it > 0 }
 
-        return when (count) {
-            100 -> RecentWindow(days = 30, perDay = 3)
-            200 -> RecentWindow(days = 60, perDay = 3)
-            300 -> RecentWindow(days = 90, perDay = 3)
-            400 -> RecentWindow(days = 120, perDay = 3)
-            else -> null
+        if (days != null) {
+            val perDay =
+                recentPerDay
+                    .toIntOrNull()
+                    ?.coerceIn(1, MAX_RECENT_PER_DAY)
+                    ?: DEFAULT_RECENT_PER_DAY
+            return RecentSelection.ByDays(days = days, perDay = perDay)
         }
+
+        val count =
+            includeRecent
+                .takeIf { it != DISABLED }
+                ?.toIntOrNull()
+                ?.takeIf { it > 0 }
+
+        if (count != null) {
+            return RecentSelection.ByCount(count = count)
+        }
+
+        return RecentSelection.Disabled
     }
 }
 
-/** A "recent" selection: how many days to look back and how many images to keep per day. */
-data class RecentWindow(
-    val days: Int,
-    val perDay: Int,
-)
+/** How the recent media of the Nextcloud Memories provider is selected. */
+sealed interface RecentSelection {
+    /** A fixed number of photos, independent of the day they were taken on. */
+    data class ByCount(
+        val count: Int,
+    ) : RecentSelection
+
+    /** The last [days] days, with up to [perDay] images per day. */
+    data class ByDays(
+        val days: Int,
+        val perDay: Int,
+    ) : RecentSelection
+
+    /** Recent media is not included. */
+    data object Disabled : RecentSelection
+}
